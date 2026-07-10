@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PDF 工具箱</title>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js">switchSec('reorder');
+</script>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#172033;--muted:#667085;--pri:#2563eb;--pri2:#1d4ed8;--border:#e5e7eb;--ok:#16a34a;--err:#dc2626;--shadow:0 10px 30px rgba(15,23,42,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+.header{position:sticky;top:0;z-index:10;background:rgba(246,247,251,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.header-inner{max-width:1400px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;font-size:20px;letter-spacing:.2px}.brand span{color:var(--pri)}
+.layout{max-width:1400px;margin:0 auto;padding:20px;display:grid;grid-template-columns:280px 1fr;gap:20px}
+.sidebar,.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+.sidebar{padding:16px;height:fit-content;position:sticky;top:84px}.nav{display:flex;flex-direction:column;gap:8px}.nav button{border:0;background:#f8fafc;color:var(--text);padding:12px 14px;border-radius:12px;text-align:left;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.nav button.active{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+.main{display:flex;flex-direction:column;gap:20px}.panel{padding:20px}.panel h2{margin:0 0 6px;font-size:22px}.desc{color:var(--muted);margin:0 0 18px;font-size:14px}
+.section{display:none}.section.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid-1{grid-template-columns:1fr}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{position:static}.grid,.grid-3{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}input,select,textarea,button{font:inherit}
+input[type=text],input[type=number],textarea,select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:#fff;outline:none}textarea{min-height:120px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer}.btn.primary{background:var(--pri);color:#fff}.btn.primary:hover{background:var(--pri2)}.btn.secondary{background:#eef2ff;color:#1e3a8a}.btn.danger{background:#fee2e2;color:#991b1b}
+.drop{border:2px dashed #cbd5e1;border-radius:16px;padding:24px;text-align:center;background:#f8fafc;cursor:pointer;transition:.2s}.drop:hover,.drop.drag{border-color:var(--pri);background:#eff6ff}.drop b{display:block;font-size:15px;margin-bottom:4px}.drop small{color:var(--muted)}
+.hidden{display:none}.chip{display:inline-flex;align-items:center;gap:8px;background:#eef2ff;color:#1e3a8a;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;margin-top:12px;max-width:100%}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}.item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fafafa}.item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .mini{display:flex;gap:8px}.mini button{border:0;border-radius:10px;padding:8px 10px;cursor:pointer;background:#f1f5f9;color:#0f172a}
+.status{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px}.status.show{display:block}.status.ok{background:#dcfce7;color:#166534}.status.err{background:#fee2e2;color:#991b1b}.status.info{background:#dbeafe;color:#1e40af}.muted{color:var(--muted);font-size:13px}
+.table{width:100%;border-collapse:collapse}.table th,.table td{border-bottom:1px solid var(--border);padding:10px 8px;text-align:left;font-size:14px}.table th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sort-list{display:flex;flex-direction:column;gap:10px}.sort-row{display:grid;grid-template-columns:56px 1fr 120px 120px;gap:10px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:14px;background:#fafafa}
+.sort-row .drag{font-weight:900;color:var(--muted);cursor:grab;text-align:center}.sort-row input[type=number]{padding:8px 10px}.sort-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.preview{border:1px solid var(--border);border-radius:14px;padding:14px;background:#fafafa;min-height:84px}.badge{display:inline-block;padding:5px 10px;border-radius:999px;background:#eef2ff;color:#1e3a8a;font-size:12px;font-weight:700;margin:0 6px 6px 0}
+</style>
+</head>
+<body>
+<header class="header"><div class="header-inner"><div class="brand">PDF <span>工具箱</span></div><div class="muted">纯前端 · pdf-lib · 本地处理</div></div></header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="nav" id="nav">
+        <button data-target="reorder">页面排序 <span>2</span></button>
+      <button data-target="split">批量拆分 PDF <span>3</span></button>
+      <button data-target="images">图片批量转 PDF <span>4</span></button>
+      <button data-target="merge">合并 PDF <span>5</span></button>
+      <button data-target="pages">提取 / 删除页面 <span>6</span></button>
+    </div>
+  </aside>
+  <main class="main">
+    <section class="panel section" id="sec-fill">
+      <h2>表单填写</h2><p class="desc">加载带表单字段的 PDF，按字段名批量填写、勾选或选中。</p>
+      <div class="drop" id="drop-fill"><b>点击或拖拽上传 PDF 表单</b><small>仅支持本地处理</small></div><input class="hidden" id="file-fill" type="file" accept="application/pdf" />
+      <div class="chip" id="fill-file" style="display:none"><span></span></div>
+      <div class="grid" style="margin-top:14px">
+        <div><label>字段 JSON</label><textarea id="fill-json">{"name":"YangYang","company":"ACME","agree":true}</textarea></div>
+        <div><label>输出文件名</label><input id="fill-out" type="text" value="filled.pdf" /><div class="muted" style="margin-top:10px">示例：文本框 / 复选框 / 单选按钮</div></div>
+      </div>
+      <div class="actions"><button class="btn primary" id="btn-fill" disabled>填写并下载</button></div><div class="status" id="st-fill"></div>
+    </section>
+
+    <section class="panel section active" id="sec-reorder">
+      <h2>页面排序</h2><p class="desc">重新排列 PDF 页面，支持拖拽和编号调整。</p>
+      <div class="drop" id="drop-reorder"><b>点击或拖拽上传 PDF</b><small>加载后可重新排序</small></div><input class="hidden" id="file-reorder" type="file" accept="application/pdf" />
+      <div class="chip" id="reorder-file" style="display:none"><span></span></div>
+      <div class="sort-actions"><button class="btn secondary" id="btn-rev" disabled>倒序</button><button class="btn secondary" id="btn-sortnum" disabled>按编号排序</button></div>
+      <div id="reorder-list" class="sort-list" style="margin-top:14px"></div>
+      <div class="actions"><button class="btn primary" id="btn-reorder" disabled>按当前顺序导出</button></div><div class="status" id="st-reorder"></div>
+    </section>
+
+    <section class="panel section" id="sec-split">
+      <h2>批量拆分 PDF</h2><p class="desc">按页范围拆分，也支持按每 N 页批量输出多个 PDF。</p>
+      <div class="drop" id="drop-split"><b>点击或拖拽上传 PDF</b><small>拆分后会生成多个下载文件</small></div><input class="hidden" id="file-split" type="file" accept="application/pdf" />
+      <div class="chip" id="split-file" style="display:none"><span></span></div>
+      <div class="grid">
+        <div><label>模式</label><select id="split-mode"><option value="range">页码范围列表</option><option value="every">每 N 页拆分</option></select></div>
+        <div><label>输出前缀</label><input id="split-prefix" type="text" value="split" /></div>
+      </div>
+      <div class="grid grid-1" style="margin-top:12px"><div><label>范围列表（如：1-3,4-6,7-9）</label><textarea id="split-ranges">1-2,3-4</textarea></div></div>
+      <div class="grid" style="margin-top:12px"><div><label>每 N 页</label><input id="split-every" type="number" value="2" min="1" /></div><div><label>是否保留原页序号到文件名</label><select id="split-name"><option value="yes">是</option><option value="no">否</option></select></div></div>
+      <div class="actions"><button class="btn primary" id="btn-split" disabled>批量拆分并下载</button></div><div class="status" id="st-split"></div>
+    </section>
+
+    <section class="panel section" id="sec-images">
+      <h2>图片批量转 PDF</h2><p class="desc">上传多张 JPG/PNG 图片，按顺序生成一个或多个 PDF。</p>
+      <div class="drop" id="drop-images"><b>点击或拖拽图片（可多选）</b><small>支持 JPG / PNG</small></div><input class="hidden" id="file-images" type="file" accept="image/jpeg,image/png" multiple />
+      <div id="img-chips"></div>
+      <div class="grid">
+        <div><label>模式</label><select id="img-mode"><option value="single">合并成一个 PDF</option><option value="one">每张图单独一个 PDF</option></select></div>
+        <div><label>页边距（pt）</label><input id="img-margin" type="number" value="24" min="0" /></div>
+      </div>
+      <div class="grid" style="margin-top:12px"><div><label>文件名前缀</label><input id="img-prefix" type="text" value="image" /></div><div><label>适配方式</label><select id="img-fit"><option value="fit">适应页面</option><option value="fill">填充页面</option></select></div></div>
+      <div class="actions"><button class="btn primary" id="btn-images" disabled>转换并下载</button></div><div class="status" id="st-images"></div>
+    </section>
+
+    <section class="panel section" id="sec-merge">
+      <h2>合并 PDF</h2><p class="desc">把多个 PDF 按上传顺序合并成一个文件。</p>
+      <div class="drop" id="drop-merge"><b>点击或拖拽多个 PDF</b><small>按顺序合并</small></div><input class="hidden" id="file-merge" type="file" accept="application/pdf" multiple />
+      <div id="merge-list" class="list"></div>
+      <div class="actions"><button class="btn primary" id="btn-merge" disabled>合并并下载</button><button class="btn secondary" id="btn-clear-merge">清空</button></div><div class="status" id="st-merge"></div>
+    </section>
+
+    <section class="panel section" id="sec-pages">
+      <h2>提取 / 删除页面</h2><p class="desc">按页码范围提取页面，或删除指定页面后导出。</p>
+      <div class="drop" id="drop-pages"><b>点击或拖拽上传 PDF</b><small>支持提取与删除两种操作</small></div><input class="hidden" id="file-pages" type="file" accept="application/pdf" />
+      <div class="chip" id="pages-file" style="display:none"><span></span></div>
+      <div class="grid"><div><label>操作</label><select id="page-op"><option value="extract">提取</option><option value="delete">删除</option></select></div><div><label>页码范围（如 2-5）</label><input id="page-range" type="text" value="2-5" /></div></div>
+      <div class="grid"><div><label>输出文件名</label><input id="page-out" type="text" value="pages.pdf" /></div><div><label>提示</label><div class="preview"><span class="badge">提取</span>保留范围内页；<span class="badge">删除</span>移除范围内页</div></div></div>
+      <div class="actions"><button class="btn primary" id="btn-pages" disabled>执行并下载</button></div><div class="status" id="st-pages"></div>
+    </section>
+  </main>
+</div>
+<script>
+const { PDFDocument, StandardFonts, rgb } = PDFLib;
+const state = { fill:null, reorder:null, split:null, images:[], merge:[], pages:null, reorderOrder:[] };
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function setStatus(id, type, msg){ const el=$(id); el.className='status show '+(type==='ok'?'ok':type==='err'?'err':'info'); el.textContent=msg; }
+function clearStatus(id){ $(id).className='status'; }
+function dl(bytes, name){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+function chip(id, text){ const el=$(id); el.style.display='inline-flex'; el.innerHTML='<span>'+text+'</span>'; }
+function bindDrop(dropId, inputId, cb){ const drop=$(dropId), inp=$(inputId); drop.addEventListener('click',()=>inp.click()); drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag')}); drop.addEventListener('dragleave',()=>drop.classList.remove('drag')); drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag'); inp.files=e.dataTransfer.files; cb(inp.files);}); inp.addEventListener('change',()=>cb(inp.files)); }
+function switchSec(name){ $$('.section').forEach(s=>s.classList.remove('active')); $('#sec-'+name).classList.add('active'); $$('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.target===name)); }
+$('#nav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; switchSec(b.dataset.target); });
+
+async function loadPdfFromFile(file){ return await PDFDocument.load(await file.arrayBuffer()); }
+function parseRanges(text){ return text.split(',').map(s=>s.trim()).filter(Boolean).map(r=>{ const [a,b]=r.split('-').map(x=>parseInt(x.trim(),10)); return [a,b||a]; }); }
+function pageNumValid(a,b,max){ return Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&b>=a&&b<=max; }
+
+// 1) 表单填写
+let fillFile=null;
+bindDrop('#drop-fill','#file-fill', files=>{ fillFile=files[0]||null; if(fillFile){ chip('#fill-file', fillFile.name); $('#btn-fill').disabled=false; } });
+$('#btn-fill').onclick = async ()=>{ if(!fillFile) return; clearStatus('#st-fill'); try{ const doc=await loadPdfFromFile(fillFile); const form=doc.getForm(); const data=JSON.parse($('#fill-json').value||'{}'); Object.entries(data).forEach(([k,v])=>{ try{ const f=form.getField(k); const t=f.constructor.name.toLowerCase(); if(t.includes('text')) f.setText(String(v)); else if(t.includes('check')) v?f.check():f.uncheck(); else if(t.includes('radio')) f.select(String(v)); else if(t.includes('dropdown')) f.select(String(v)); }catch(e){} }); form.updateFieldAppearances(StandardFonts.Helvetica); const bytes=await doc.save(); dl(bytes, $('#fill-out').value||'filled.pdf'); setStatus('#st-fill','ok','已填写并下载'); }catch(e){ setStatus('#st-fill','err','填写失败：'+e.message); } };
+
+// 2) 页面排序
+let reorderFile=null;
+bindDrop('#drop-reorder','#file-reorder', async files=>{ reorderFile=files[0]||null; if(!reorderFile) return; chip('#reorder-file', reorderFile.name); try{ const doc=await loadPdfFromFile(reorderFile); const n=doc.getPageCount(); state.reorderOrder=[...Array(n).keys()]; $('#reorder-list').innerHTML = state.reorderOrder.map((p,i)=>`<div class="sort-row" data-i="${i}"><div class="drag">☰</div><input type="number" min="1" max="${n}" value="${i+1}" data-pos="${i}"><div class="muted">原页 ${p+1}</div><div class="mini"><button data-up="${i}">↑</button><button data-down="${i}">↓</button></div></div>`).join(''); $('#btn-reorder').disabled=false; $('#btn-rev').disabled=false; $('#btn-sortnum').disabled=false; $('#reorder-list').querySelectorAll('input[data-pos]').forEach(inp=>inp.onchange=()=>{ const i=+inp.dataset.pos, v=Math.max(1,Math.min(n,parseInt(inp.value||'1',10))); const j=v-1; [state.reorderOrder[i],state.reorderOrder[j]]=[state.reorderOrder[j],state.reorderOrder[i]]; renderReorder(); }); $('#reorder-list').onclick = e=>{ const up=e.target.closest('[data-up]'), dn=e.target.closest('[data-down]'); if(up||dn){ const i=+(up||dn).dataset.up??+(dn||up).dataset.down; const j=up?i-1:i+1; if(j<0||j>=state.reorderOrder.length) return; [state.reorderOrder[i],state.reorderOrder[j]]=[state.reorderOrder[j],state.reorderOrder[i]]; renderReorder(); } }; renderReorder(); }catch(e){ setStatus('#st-reorder','err','读取失败：'+e.message); } });
+function renderReorder(){ const n=state.reorderOrder.length; $('#reorder-list').innerHTML = state.reorderOrder.map((p,i)=>`<div class="sort-row"><div class="drag">☰</div><input type="number" min="1" max="${n}" value="${i+1}" data-pos="${i}"><div class="muted">原页 ${p+1}</div><div class="mini"><button data-up="${i}">↑</button><button data-down="${i}">↓</button></div></div>`).join(''); $('#reorder-list').querySelectorAll('input[data-pos]').forEach(inp=>inp.onchange=()=>{ const i=+inp.dataset.pos, v=Math.max(1,Math.min(n,parseInt(inp.value||'1',10))); const j=v-1; [state.reorderOrder[i],state.reorderOrder[j]]=[state.reorderOrder[j],state.reorderOrder[i]]; renderReorder(); }); $('#reorder-list').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{ const i = +(btn.dataset.up ?? btn.dataset.down); const j = btn.dataset.up ? i-1 : i+1; if(j<0||j>=n) return; [state.reorderOrder[i],state.reorderOrder[j]]=[state.reorderOrder[j],state.reorderOrder[i]]; renderReorder(); }); }
+$('#btn-rev').onclick=()=>{ state.reorderOrder.reverse(); renderReorder(); };
+$('#btn-sortnum').onclick=()=>{ state.reorderOrder.sort((a,b)=>a-b); renderReorder(); };
+$('#btn-reorder').onclick=async()=>{ if(!reorderFile) return; clearStatus('#st-reorder'); try{ const src=await loadPdfFromFile(reorderFile); const dst=await PDFDocument.create(); const pages=await dst.copyPages(src, state.reorderOrder); pages.forEach(p=>dst.addPage(p)); dl(await dst.save(), 'reordered.pdf'); setStatus('#st-reorder','ok','已导出排序后的 PDF'); }catch(e){ setStatus('#st-reorder','err','排序失败：'+e.message); } };
+
+// 3) 批量拆分
+let splitFile=null;
+bindDrop('#drop-split','#file-split', files=>{ splitFile=files[0]||null; if(splitFile){ chip('#split-file', splitFile.name); $('#btn-split').disabled=false; } });
+$('#btn-split').onclick=async()=>{ if(!splitFile) return; clearStatus('#st-split'); try{ const src=await loadPdfFromFile(splitFile); const n=src.getPageCount(); const prefix=$('#split-prefix').value||'split'; if($('#split-mode').value==='every'){ const step=Math.max(1,parseInt($('#split-every').value||'1',10)); let idx=1; for(let s=0;s<n;s+=step){ const e=Math.min(n-1,s+step-1); const dst=await PDFDocument.create(); const pages=await dst.copyPages(src, [...Array(e-s+1).keys()].map(i=>i+s)); pages.forEach(p=>dst.addPage(p)); dl(await dst.save(), `${prefix}_${idx}_${s+1}-${e+1}.pdf`); idx++; } } else { const ranges=parseRanges($('#split-ranges').value); for(const [a,b] of ranges){ if(!pageNumValid(a,b,n)) continue; const dst=await PDFDocument.create(); const pages=await dst.copyPages(src, [...Array(b-a+1).keys()].map(i=>i+a-1)); pages.forEach(p=>dst.addPage(p)); dl(await dst.save(), `${prefix}_${a}-${b}.pdf`); } } setStatus('#st-split','ok','已开始批量拆分下载'); }catch(e){ setStatus('#st-split','err','拆分失败：'+e.message); } };
+
+// 4) 图片批量转 PDF
+bindDrop('#drop-images','#file-images', files=>{ state.images=[...files].filter(f=>/^image\/(jpeg|png)$/.test(f.type)); $('#img-chips').innerHTML=state.images.map(f=>`<span class="badge">${f.name}</span>`).join(''); $('#btn-images').disabled=!state.images.length; });
+$('#btn-images').onclick=async()=>{ if(!state.images.length) return; clearStatus('#st-images'); try{ const mode=$('#img-mode').value, margin=Math.max(0,parseInt($('#img-margin').value||'0',10)), fit=$('#img-fit').value, prefix=$('#img-prefix').value||'image'; const onePdf=mode==='single'; let merged = onePdf ? await PDFDocument.create() : null; for(let i=0;i<state.images.length;i++){ const file=state.images[i]; const bytes=await file.arrayBuffer(); const isJpg=/jpeg|jpg/.test(file.type); const img = onePdf ? (isJpg ? await merged.embedJpg(bytes) : await merged.embedPng(bytes)) : null; const doc = onePdf ? merged : await PDFDocument.create(); const image = onePdf ? img : (isJpg ? await doc.embedJpg(bytes) : await doc.embedPng(bytes)); const page = doc.addPage([595,842]); const pw=595, ph=842; const iw=image.width, ih=image.height; let dw, dh; if(fit==='fill'){ dw=pw-2*margin; dh=ph-2*margin; } else { const s=Math.min((pw-2*margin)/iw,(ph-2*margin)/ih); dw=iw*s; dh=ih*s; } const x=(pw-dw)/2, y=(ph-dh)/2; page.drawImage(image,{x,y,width:dw,height:dh}); if(!onePdf) dl(await doc.save(), `${prefix}_${i+1}.pdf`); } if(onePdf) dl(await merged.save(), `${prefix}.pdf`); setStatus('#st-images','ok','图片转 PDF 完成'); }catch(e){ setStatus('#st-images','err','转换失败：'+e.message); } };
+
+// 5) 合并 PDF
+const mergeUI = { files:[] };
+bindDrop('#drop-merge','#file-merge', files=>{ mergeUI.files=[...files].filter(f=>f.type==='application/pdf'); renderMerge(); $('#btn-merge').disabled=!mergeUI.files.length; });
+function renderMerge(){ $('#merge-list').innerHTML = mergeUI.files.map((f,i)=>`<div class="item"><div class="name">${i+1}. ${f.name}</div><div class="mini"><button data-del="${i}">移除</button></div></div>`).join(''); $('#merge-list').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>{ mergeUI.files.splice(+b.dataset.del,1); renderMerge(); $('#btn-merge').disabled=!mergeUI.files.length; }); }
+$('#btn-clear-merge').onclick=()=>{ mergeUI.files=[]; renderMerge(); $('#btn-merge').disabled=true; };
+$('#btn-merge').onclick=async()=>{ if(!mergeUI.files.length) return; clearStatus('#st-merge'); try{ const out=await PDFDocument.create(); for(const f of mergeUI.files){ const src=await loadPdfFromFile(f); const pages=await out.copyPages(src,[...Array(src.getPageCount()).keys()]); pages.forEach(p=>out.addPage(p)); } dl(await out.save(),'merged.pdf'); setStatus('#st-merge','ok','合并完成'); }catch(e){ setStatus('#st-merge','err','合并失败：'+e.message); } };
+
+// 6) 提取 / 删除页面
+let pagesFile=null;
+bindDrop('#drop-pages','#file-pages', files=>{ pagesFile=files[0]||null; if(pagesFile){ chip('#pages-file', pagesFile.name); $('#btn-pages').disabled=false; } });
+$('#btn-pages').onclick=async()=>{ if(!pagesFile) return; clearStatus('#st-pages'); try{ const src=await loadPdfFromFile(pagesFile); const n=src.getPageCount(); const [a,b]=($('#page-range').value||'').split('-').map(v=>parseInt(v.trim(),10)); if(!pageNumValid(a,b,n)) throw new Error('页码范围无效'); const op=$('#page-op').value; const dst=await PDFDocument.create(); const keep = op==='extract' ? [...Array(b-a+1).keys()].map(i=>i+a-1) : [...Array(n).keys()].filter(i=>i+1<a || i+1>b); const pages=await dst.copyPages(src, keep); pages.forEach(p=>dst.addPage(p)); dl(await dst.save(), $('#page-out').value||'pages.pdf'); setStatus('#st-pages','ok', op==='extract' ? '已提取并下载' : '已删除并下载'); }catch(e){ setStatus('#st-pages','err','操作失败：'+e.message); } };
+switchSec('reorder');
+</script>
+</body>
+</html>
