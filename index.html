@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="纯前端 PDF 工具箱 — 页面排序、拆分合并、图片转 PDF、表单填写、提取删除页面。无需上传，浏览器本地处理。">
+<link rel="canonical" href="https://pdf.solua.one/">
+<meta property="og:title" content="PDF 工具箱 — 在线 PDF 编辑工具">
+<meta property="og:description" content="纯前端 PDF 工具箱，支持页面排序、拆分合并、图片转 PDF、表单填写、提取删除页面。无需上传，浏览器本地处理，数据不离开设备。">
+<meta property="og:url" content="https://pdf.solua.one/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Solua Tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PDF 工具箱 — 在线 PDF 编辑工具">
+<meta name="twitter:description" content="纯前端 PDF 工具箱，支持页面排序、拆分合并、图片转 PDF、表单填写、提取删除页面。本地处理，数据不离开浏览器。">
 <title>PDF 工具箱</title>
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js">switchSec('reorder');
 </script>
@@ -31,6 +41,18 @@ input[type=text],input[type=number],textarea,select{width:100%;padding:11px 12px
 .sort-row .drag{font-weight:900;color:var(--muted);cursor:grab;text-align:center}.sort-row input[type=number]{padding:8px 10px}.sort-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .preview{border:1px solid var(--border);border-radius:14px;padding:14px;background:#fafafa;min-height:84px}.badge{display:inline-block;padding:5px 10px;border-radius:999px;background:#eef2ff;color:#1e3a8a;font-size:12px;font-weight:700;margin:0 6px 6px 0}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "PDF 工具箱",
+  "url": "https://pdf.solua.one/",
+  "description": "纯前端 PDF 编辑工具，支持页面排序、拆分合并、图片转 PDF、表单填写、提取删除页面。基于 pdf-lib，浏览器本地处理，无需上传。",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "Requires JavaScript"
+}
+</script>
 </head>
 <body>
 <header class="header"><div class="header-inner"><div class="brand">PDF <span>工具箱</span></div><div class="muted">纯前端 · pdf-lib · 本地处理</div></div></header>
